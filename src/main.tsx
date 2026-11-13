@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import App from "./App";
 import { lang, t } from "./lib/i18n";
-import { isCallback, warden } from "./lib/warden";
+import { checkSession, isCallback, warden } from "./lib/warden";
 import "./styles.css";
 
 registerSW({ immediate: true });
@@ -48,6 +48,19 @@ async function start() {
       return;
     }
   }
+
+  void checkSession();
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      void checkSession();
+    }
+  });
+
+  // The app's tabs are hash routes (#/net), so switching tabs fires hashchange.
+  addEventListener("hashchange", () => void checkSession());
+
+  setInterval(() => void checkSession(), 60_000);
 
   root.render(
     <StrictMode>

@@ -16,6 +16,27 @@ export const warden = createWarden({
   postLogoutRedirectUri: `${location.origin}/`,
 });
 
+// Stored tokens outlive a sign-out done on warden itself; /me answers 401 once the session is gone.
+export const checkSession = async () => {
+  await warden.ready;
+
+  if (!warden.user) {
+    return;
+  }
+
+  try {
+    await warden.fetchMe();
+  } catch (error) {
+    // Only a 401 means signed out: offline or a server hiccup keeps the user in.
+    if (error instanceof Error && error.message.endsWith(" 401")) {
+      // Our only sessionStorage use is warden's tokens; drop them and sign in again.
+      sessionStorage.clear();
+
+      await warden.signIn({ returnTo: location.pathname + location.search + location.hash });
+    }
+  }
+};
+
 export const isCallback = (search: string) => {
   const params = new URLSearchParams(search);
 
