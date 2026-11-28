@@ -90,7 +90,7 @@ const SignOutButton = ({ className }: { className: string }) => {
     <button
       type="button"
       aria-label={label}
-      title={`${label} (${warden.user?.profile.email ?? warden.claims?.sub ?? ""})`}
+      title={`${label} (${warden.user?.profile.preferred_username ?? warden.claims?.sub ?? ""})`}
       className={`min-h-11 min-w-11 rounded-md px-3 text-on-ground hover:bg-line/40 ${className}`}
       onClick={() => void warden.signOut()}
     >

@@ -40,5 +40,7 @@ export const checkSession = async () => {
 export const isCallback = (search: string) => {
   const params = new URLSearchParams(search);
 
-  return params.has("code") && params.has("state");
+  // an error (e.g. invalid_scope) must reach handleCallback too, or RequireAuth would sign in
+  // again, get the same error back and reload forever
+  return params.has("state") && (params.has("code") || params.has("error"));
 };
